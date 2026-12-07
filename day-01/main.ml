@@ -4,6 +4,8 @@
 
   Part 1 - What do you get if you multiply together the three IDs which appear most often?
 
+  Part 2 - What do you get if you multiply together the three IDs which appear least often?
+
 *)
 
 open Printf
@@ -40,14 +42,24 @@ let run () =
   (* Count ids *)
   let counted_ids = count_ids ids in
 
-  (* Get answer from the count *)
-  let answer =
+  (* Get Part 1 answer from the counted ids *)
+  let answer1 =
     counted_ids
     |> List.sort (fun (a_id, a_n) (b_id, b_n) -> b_n - a_n)
     |> List.take 3
     |> List.fold_left (fun acc (id, _) -> acc * id) 1
   in
 
-  printf "Answer: %d\n" answer
+  printf "Answer 1: %d\n" answer1;
+
+  (* Get Part 2 answer from the counted ids *)
+  let answer2 =
+    counted_ids
+    |> List.sort (fun (a_id, a_n) (b_id, b_n) -> a_n - b_n)
+    |> List.take 3
+    |> List.fold_left (fun acc (id, _) -> acc * id) 1
+  in
+
+  printf "Answer 2: %d\n" answer2
 
 let () = run ()
