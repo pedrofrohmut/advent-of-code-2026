@@ -1,3 +1,3 @@
 # TODOS
 
-- [] Add the text to day 1
+- [X] Add the text to day 1
