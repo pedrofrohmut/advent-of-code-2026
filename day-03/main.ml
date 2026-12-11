@@ -103,7 +103,6 @@ let input_to_matrix (src: string): char array array =
     List.fold_left
        (fun acc curr ->
          let trimmed =  String.trim curr in
-         printf "Trimmed `%s`\n";
          if trimmed = "" then
            acc
          else
@@ -184,47 +183,97 @@ let count_squares (input: string): int =
 
   !total_count
 
-let run_tests (): unit =
+let run_1square_tests (): unit =
   let input1 = {|
     #...#
     .....
     .....
     .....
     #...#
-  |} and expected1 = 1 in
+  |} in
   let input2 = {|
     .#..#
     .....
     .....
     .#..#
     .....
-  |} and expected2 = 1 in
+  |} in
   let input3 = {|
     .....
     .....
     .##..
     .##..
     .....
-  |} and expected3 = 1 in
+  |} in
   let input4 = {|
     #.###
     .##.#
     ##.##
     .#.#.
     .##.#
-  |} and expected4 = 1 in
+  |} in
 
   let result1 = count_squares input1 in
   let result2 = count_squares input2 in
   let result3 = count_squares input3 in
   let result4 = count_squares input4 in
 
-  printf "For input1 expected to found %d square(s), %d found.\n" expected1 result1;
-  printf "For input2 expected to found %d square(s), %d found.\n" expected2 result2;
-  printf "For input3 expected to found %d square(s), %d found.\n" expected3 result3;
-  printf "For input4 expected to found %d square(s), %d found.\n" expected4 result4;
+  let expected = 1 in
+
+  printf "For input1 expected to found %d square(s), %d found.\n" expected result1;
+  printf "For input2 expected to found %d square(s), %d found.\n" expected result2;
+  printf "For input3 expected to found %d square(s), %d found.\n" expected result3;
+  printf "For input4 expected to found %d square(s), %d found.\n" expected result4;
 
   ()
 
-let (): unit =
-  run_tests ()
+let run_2square_tests (): unit =
+  let input1 = {|
+    #..#
+    .##.
+    .##.
+    #..#
+  |} in
+  let input2 = {|
+    #...#
+    .....
+    ..#.#
+    .....
+    #.#.#
+  |} in
+  let input3 = {|
+    #...#..
+    .......
+    ..#...#
+    .......
+    #...#..
+    .......
+    ..#...#
+  |} in
+  let input4 = {|
+    .##..
+    .##.#
+    .....
+    #.##.
+    ..##.
+  |} in
+
+  let expected = 2 in
+
+  let result1 = count_squares input1 in
+  let result2 = count_squares input2 in
+  let result3 = count_squares input3 in
+  let result4 = count_squares input4 in
+
+  printf "For input1 expected to found %d squares, %d found.\n" expected result1;
+  printf "For input2 expected to found %d squares, %d found.\n" expected result2;
+  printf "For input3 expected to found %d squares, %d found.\n" expected result3;
+  printf "For input4 expected to found %d squares, %d found.\n" expected result4;
+
+  ()
+
+let run_tests (): unit =
+  run_1square_tests ();
+  run_2square_tests ()
+
+(* let (): unit = run_tests () *)
