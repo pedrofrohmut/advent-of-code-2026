@@ -272,6 +272,40 @@ let run_2square_tests (): unit =
 
   ()
 
+let run_5squares_tests (): unit =
+  let input1 = {|
+    #.#.#
+    .....
+    #.#.#
+    .....
+    #.#.#
+  |} in
+
+  let expected = 5 in
+
+  let result1 = count_squares input1 in
+
+  printf "For input1 expected to found %d squares, %d found.\n" expected result1;
+
+  ()
+
+let run_30squares_tests (): unit =
+  let input1 = {|
+    #####
+    #####
+    #####
+    #####
+    #####
+  |} in
+
+  let expected = 30 in
+
+  let result1 = count_squares input1 in
+
+  printf "For input1 expected to found %d squares, %d found.\n" expected result1;
+
+  ()
+
 let run_tests (): unit =
   run_1square_tests ();
   run_2square_tests ()
