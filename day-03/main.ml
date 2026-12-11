@@ -112,40 +112,50 @@ let input_to_matrix (src: string): char array array =
 
   trimmed_lines |> List.rev |> Array.of_list |> Array.map (fun line -> array_of_string line)
 
-let check_for_squares (row: int) (col: int) (mat: char array array): int =
+let check_for_squares (init_row: int) (init_col: int) (mat: char array array): int =
 
-  let curr_line = mat.(row) in
+  let curr_line = mat.(init_row) in
 
   let count = ref 0 in
 
-  for i = col + 1 to Array.length curr_line - 1 do
+  for i = init_col + 1 to Array.length curr_line - 1 do
     (* printf "Checking: mat[%d][%d]\n" row i; *)
 
     (* Check 2nd point *)
-    if mat.(row).(i) = '#' then
+    if mat.(init_row).(i) = '#' then
       begin
-        let distance = i - col in
-        printf "First  point at [%d][%d]\n" row col;
-        printf "Second point at [%d][%d] and distance: %d\n" row i distance;
+        let distance = i - init_col in
+        (* printf "First  point at [%d][%d]\n" row col; *)
+        (* printf "Second point at [%d][%d] and distance: %d\n" row i distance; *)
 
         (* Check bounds first *)
-        let r = row + distance and r_len = Array.length mat in
-        let c = col + distance and c_len = Array.length curr_line in
-        if r >= r_len || c >= c_len then
-          printf "Out of bounds. Skipping...\n"
+        let r = init_row + distance and r_len = Array.length mat in
+        let c = init_col + distance and c_len = Array.length curr_line in
 
-        else
+        (* if r >= r_len || c >= c_len then *)
+        (* printf "Out of bounds. Skipping...\n" *)
+
+        (* Check if points 3 and 4 would be out of bounds *)
+        if r < r_len && c < c_len then (
+
           (* Check 3rd point *)
-          if mat.(row + distance).(col) = '#' then (
-            printf "Third  point at [%d][%d]\n" r col;
+          if mat.(init_row + distance).(init_col) = '#' then (
+            (* printf "Third  point at [%d][%d]\n" r col; *)
 
             (* Check 4th point *)
-            if mat.(row + distance).(col + distance) = '#' then (
-              printf "Forth  point at [%d][%d]\n" r c;
+            if mat.(init_row + distance).(init_col + distance) = '#' then (
+              (* printf "Forth  point at [%d][%d]\n" r c; *)
+
+              printf "Square found with points (1: [%d][%d]; 2: [%d][%d]; 3: [%d][%d]; 4: [%d][%d])\n"
+                init_row                 init_col
+                init_row                 (init_col + distance)
+                (init_row + distance)    init_col
+                (init_row + distance)    (init_col + distance);
 
               incr count (* Found 4 points then add to count *)
             )
           )
+        )
       end
   done;
 
@@ -168,10 +178,10 @@ let count_squares (input: string): int =
       (* printf " %c " curr; *)
 
       if curr <> '#' then () else (
-        printf "'#' at row[%d] col[%d]\n" i j;
+        (* printf "'#' at row[%d] col[%d]\n" i j; *)
 
         let curr_count = check_for_squares i j mat in
-        printf "Curr_count: %d\n" curr_count;
+        (* printf "Curr_count: %d\n" curr_count; *)
 
         total_count := !total_count + curr_count
       )
@@ -227,7 +237,7 @@ let run_1square_tests (): unit =
 
   ()
 
-let run_2square_tests (): unit =
+let run_2squares_tests (): unit =
   let input1 = {|
     #..#
     .##.
@@ -308,6 +318,17 @@ let run_30squares_tests (): unit =
 
 let run_tests (): unit =
   run_1square_tests ();
-  run_2square_tests ()
+  run_2squares_tests ();
+  run_5squares_tests ();
+  run_30squares_tests ();
+  ()
 
-(* let (): unit = run_tests () *)
+let main (): unit =
+  let in_ch = open_in "input.txt" in
+  let file_str = In_channel.input_all in_ch in
+  close_in in_ch;
+
+  let count = count_squares file_str in
+
+  (* Part 1 answer *)
+  printf "Count of square from input is %d\n" count
