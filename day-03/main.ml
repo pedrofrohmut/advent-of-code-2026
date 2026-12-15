@@ -188,56 +188,9 @@ let input_to_matrix (src: string): char array array =
 
   trimmed_lines |> List.rev |> Array.of_list |> Array.map (fun line -> array_of_string line)
 
-(*
-let old_check_for_squares (init_row: int) (init_col: int) (mat: char array array): int =
-
-  let curr_line = mat.(init_row) in
-
-  let count = ref 0 in
-
-  for i = init_col + 1 to Array.length curr_line - 1 do
-    (* printf "Checking: mat[%d][%d]\n" row i; *)
-
-    (* Check 2nd point *)
-    if mat.(init_row).(i) = '#' then
-      begin
-        let distance = i - init_col in
-        (* printf "First  point at [%d][%d]\n" row col; *)
-        (* printf "Second point at [%d][%d] and distance: %d\n" row i distance; *)
-
-        (* Check bounds first *)
-        let r = init_row + distance and r_len = Array.length mat in
-        let c = init_col + distance and c_len = Array.length curr_line in
-
-        (* if r >= r_len || c >= c_len then *)
-        (* printf "Out of bounds. Skipping...\n" *)
-
-        (* Check if points 3 and 4 would be out of bounds *)
-        if r < r_len && c < c_len then (
-
-          (* Check 3rd point *)
-          if mat.(init_row + distance).(init_col) = '#' then (
-            (* printf "Third  point at [%d][%d]\n" r col; *)
-
-            (* Check 4th point *)
-            if mat.(init_row + distance).(init_col + distance) = '#' then (
-              (* printf "Forth  point at [%d][%d]\n" r c; *)
-
-              printf "Square found with points (1: [%d][%d]; 2: [%d][%d]; 3: [%d][%d]; 4: [%d][%d])\n"
-                init_row                 init_col
-                init_row                 (init_col + distance)
-                (init_row + distance)    init_col
-                (init_row + distance)    (init_col + distance);
-
-              incr count (* Found 4 points then add to count *)
-            )
-          )
-        )
-      end
-  done;
-
-  !count
- *)
+let is_in_mat_bounds ((x, y): int * int) (matrix: 'a array array): bool =
+  y >= 0 && y < Array.length matrix &&
+  x >= 0 && x < Array.length matrix.(y)
 
 (*
   1. Define a search matrix
@@ -292,14 +245,8 @@ let count_squares_for_point (point_row: int) (point_col: int) (mat: char array a
   for row = sch_mat_init_row to sch_mat_limit_row do
     for col = sch_mat_init_col to sch_mat_limit_col do
 
-      (* printf "SchMat [%d][%d] = %c\t" row col mat.(row).(col) *)
-
-      if mat.(row).(col) = '#' then
+      if is_in_mat_bounds (col, row) mat && mat.(row).(col) = '#' then
         (* printf "SchMat [%d][%d] = %c\t" row col mat.(row).(col) *)
-
-        let x2 = col in
-        let y2 = row in
-        let second = mat.(y2).(x2) in (* Second point incr its row as the square rotates *)
 
         (* You can use the second point to get the rotation since without rotation
            it would be in the same row as the first point *)
@@ -309,42 +256,30 @@ let count_squares_for_point (point_row: int) (point_col: int) (mat: char array a
         let col_distance = col - point_col in
         let distance = row_distance + col_distance in
 
-        printf "Distance %d; Rotation %d\n" distance rotation;
-
-      (*   (\* TODO: Check for out of bounds in 3rd and 4th *\) *)
-
-        (* 3rd *)
-        (* let x3 = col - rotation in *)
-        (* let y3 = (row + distance) - rotation in *)
+        let x2 = col in
+        let y2 = row in
 
         let x3 = point_col - rotation in
         let y3 = (point_row + distance) - rotation in
 
-        (* let x4 = (point_col + distance) - rotation in *)
-        (* let original_x4 = point_col - rotation in *)
         let x4 = point_col + distance - (2 * rotation) in
         let y4 = point_row + distance in
 
-        (* let third = mat.(y3).(x3) in (\* it may fail and need bounds check before it *\) *)
+        (* Bounds check *)
+        if is_in_mat_bounds (x3, y3) mat && is_in_mat_bounds (x4, y4) mat then
 
-        printf "Square found with points (1: [%d][%d]; 2: [%d][%d]; 3: [%d][%d]; 4: [%d][%d])\n"
-          point_row point_col
-          y2 x2
-          y3 x3
-          y4 x4
-
-
-      (*   if is_in_bounds x3 y3 mat && third = '#' then *)
-
-      (*     (\* 4th *\) *)
-      (*     let x4 = (col + distance) - rotation in *)
-      (*     let y4 = row + distance in *)
-      (*     let forth = mat.(y4).(x4) in (\* may need check bounds before like 3rd *\) *)
-
-      (*     if is_in_bounds x4 y4 mat && forth = '#' then *)
-      (*       incr count *)
-
+          (* Check points content *)
+          if mat.(y3).(x3) = '#' && mat.(y4).(x4) = '#' then (
+            printf "Distance %d; Rotation %d\n" distance rotation;
+            printf "Square found with points (1: [%d][%d]; 2: [%d][%d]; 3: [%d][%d]; 4: [%d][%d])\n"
+              point_row point_col
+              y2 x2
+              y3 x3
+              y4 x4;
+            incr count
+          )
     done;
+
     (* printf "\n" *)
   done;
 
@@ -358,23 +293,21 @@ let count_squares (input: string): int =
   (*
     Iterate the matrix and check for squares for every '#' char.
     Do not iter last col and line. Squares cannot be made starting from last row and col
+    Square are checked here where the first point is always the top-left corner
    *)
   for i = 0 to (Array.length mat) - 2 do
     for j = 0 to (Array.length mat.(i)) - 2 do
-
       let curr = mat.(i).(j) in
-
       (* printf " %c " curr; *)
 
       if curr <> '#' then () else (
-        printf "'#' at row[%d] col[%d]\n" i j;
+        (* printf "'#' at row[%d] col[%d]\n" i j; *)
 
         let curr_count = count_squares_for_point i j mat in
         (* printf "Curr_count: %d\n" curr_count; *)
 
         total_count := !total_count + curr_count
       )
-
     done;
 
     (* printf "\n" *)
@@ -506,28 +439,28 @@ let run_30squares_tests (): unit =
   ()
 
 let run_1square_rotation_tests (): unit =
-  let _input1 = {|
+  let input1 = {|
     #...#
     .....
     .....
     .....
     #...#
   |} in
-  let _input2 = {|
+  let input2 = {|
     .#...
     ....#
     .....
     #....
     ...#.
   |} in
-  let _input3 = {|
+  let input3 = {|
     ..#..
     .....
     #...#
     .....
     ..#..
   |} in
-  let _input4 = {|
+  let input4 = {|
     ....#..
     .......
     #......
@@ -537,6 +470,18 @@ let run_1square_rotation_tests (): unit =
     ..#....
   |} in
 
+  let expected = 1 in
+
+  let result1 = count_squares input1 in
+  let result2 = count_squares input2 in
+  let result3 = count_squares input3 in
+  let result4 = count_squares input4 in
+
+  printf "For input1 expected to found %d squares, %d found.\n" expected result1;
+  printf "For input2 expected to found %d squares, %d found.\n" expected result2;
+  printf "For input3 expected to found %d squares, %d found.\n" expected result3;
+  printf "For input4 expected to found %d squares, %d found.\n" expected result4;
+
   ()
 
 let run_tests (): unit =
@@ -544,6 +489,7 @@ let run_tests (): unit =
   run_2squares_tests ();
   run_5squares_tests ();
   run_30squares_tests ();
+  run_1square_rotation_tests ();
   ()
 
 let main (): unit =
