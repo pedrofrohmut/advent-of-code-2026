@@ -194,6 +194,7 @@ let is_in_mat_bounds ((x, y): int * int) (matrix: 'a array array): bool =
 
 (*
   1. Define a search matrix
+
   To avoid counting the squares more than once the search matrix limits where
   the second point can be found.
 
@@ -202,10 +203,6 @@ let is_in_mat_bounds ((x, y): int * int) (matrix: 'a array array): bool =
   sch_mat_row => point_row && sch_mat_row < N
 
   sch_mat_col > point_col && sch_mat_col < bounds
-
-  Point 1 here is y: 1; x: 2 -> rotation <= 2 for the 1st point is the value of x.
-  So the matrix would have rows 1 to (1 + rotation) and the cols would be between
-  4 and row bounds.
 
   Search Matrix: 1;3 1;6 3;4 3;6
   ....... ....... .......
@@ -217,21 +214,19 @@ let is_in_mat_bounds ((x, y): int * int) (matrix: 'a array array): bool =
   ....... ....... ...XXXX
   ....... ....... ...XXXX
 
-  * 2 points change the x by n and the other will change the y by n so the search
-  matrix can be reduced even more with this info.
+  2. Find a 2 point candidate iterating the search matrix.
 
-  * The 1st point only changes x in n. So you can look in the rows <= n
-  (ignoring prev rows in this case)
+  3. Find Distance and rotation between the 1st point and 2nd point
 
-  * The relation between the 1st and 2nd is that the 2nd changes Y the same N
-  that 1st changes in X. If 1st goes 0;0 to 0;1 -> 2nd 0;4 to 1;4
+  4. Use the distance and rotation to find where 3rd and 4th point should be
 
-  2. Look for 2nd point in the search matrix
-  3. When and if a 2nd point is found calculate the square rotation and distance
-  4. With the square rotation and distance calculate where 3rd and 4th points
-  should be
-  5. Check if 3rd and 4th are out of bounds
-  6. Check if 3rd and 4th have the character '#'. If yes increment the count
+  5. Bound check the points and check if 3rd and 4tf have the '#' character
+
+  6. Increment the square count in the end of happy path
+
+  * Rotation: The 1st point only incr the col (x), The 2nd only incr the row (y),
+  The 3rd point decr the row (y) and decr the col (x) and the 4th only decr the
+  col (x)
  *)
 
 (* TODO: Make a second version without the rotation so the old tests would still work *)
@@ -252,7 +247,7 @@ let count_squares_for_point (point_row: int) (point_col: int) (mat: char array a
 
         (* You can use the second point to get the rotation since without rotation
            it would be in the same row as the first point *)
-        let rotation = row - point_row in (* Negative are outside the search matrix here *)
+        let rotation = row - point_row in (* Negative rotation are outside the search matrix here *)
 
         let row_distance = row - point_row in
         let col_distance = col - point_col in
@@ -293,9 +288,9 @@ let count_squares (input: string): int =
   let total_count = ref 0 in
 
   (*
-    Iterate the matrix and check for squares for every '#' char.
-    Do not iter last col and line. Squares cannot be made starting from last row and col
-    Square are checked here where the first point is always the top-left corner
+    1. Iterate the matrix and check for squares for every '#' char.
+    2. Do not iter last col and line. Squares cannot be made starting from last row and col
+    3. Square are checked here where the first point is always the top-left corner
    *)
   for i = 0 to (Array.length mat) - 2 do
     for j = 0 to (Array.length mat.(i)) - 2 do
