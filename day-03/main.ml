@@ -228,14 +228,12 @@ let is_in_mat_bounds ((x, y): int * int) (matrix: 'a array array): bool =
   The 3rd point decr the row (y) and decr the col (x) and the 4th only decr the
   col (x)
  *)
-
-(* TODO: Make a second version without the rotation so the old tests would still work *)
-let count_squares_for_point (point_row: int) (point_col: int) (mat: char array array): int =
+let count_squares_for_point ?(with_rotation: bool = true) (point_row: int) (point_col: int) (mat: char array array): int =
   let count = ref 0 in
 
   let sch_mat_init_row = point_row in
   let sch_mat_init_col = point_col + 1 in
-  let sch_mat_limit_row = (Array.length mat) - 1 in
+  let sch_mat_limit_row = if with_rotation then (Array.length mat) - 1 else point_row in
   let sch_mat_limit_col = (Array.length mat.(0)) - 1 in (* Assume the matrix rows to have the same length *)
 
   (* Iter the search matrix *)
@@ -282,7 +280,7 @@ let count_squares_for_point (point_row: int) (point_col: int) (mat: char array a
 
   !count
 
-let count_squares (input: string): int =
+let count_squares ?(with_rotation: bool = true) (input: string): int =
   let mat = input_to_matrix input in
 
   let total_count = ref 0 in
@@ -300,7 +298,7 @@ let count_squares (input: string): int =
       if curr <> '#' then () else (
         (* printf "'#' at row[%d] col[%d]\n" i j; *)
 
-        let curr_count = count_squares_for_point i j mat in
+        let curr_count = count_squares_for_point ~with_rotation i j mat in
         (* printf "Curr_count: %d\n" curr_count; *)
 
         total_count := !total_count + curr_count
@@ -342,10 +340,10 @@ let run_1square_tests (): unit =
     .##.#
   |} in
 
-  let result1 = count_squares input1 in
-  let result2 = count_squares input2 in
-  let result3 = count_squares input3 in
-  let result4 = count_squares input4 in
+  let result1 = count_squares ~with_rotation:false input1 in
+  let result2 = count_squares ~with_rotation:false input2 in
+  let result3 = count_squares ~with_rotation:false input3 in
+  let result4 = count_squares ~with_rotation:false input4 in
 
   let expected = 1 in
 
@@ -389,10 +387,10 @@ let run_2squares_tests (): unit =
 
   let expected = 2 in
 
-  let result1 = count_squares input1 in
-  let result2 = count_squares input2 in
-  let result3 = count_squares input3 in
-  let result4 = count_squares input4 in
+  let result1 = count_squares ~with_rotation:false input1 in
+  let result2 = count_squares ~with_rotation:false input2 in
+  let result3 = count_squares ~with_rotation:false input3 in
+  let result4 = count_squares ~with_rotation:false input4 in
 
   printf "For input1 expected to found %d squares, %d found.\n" expected result1;
   printf "For input2 expected to found %d squares, %d found.\n" expected result2;
@@ -412,7 +410,7 @@ let run_5squares_tests (): unit =
 
   let expected = 5 in
 
-  let result1 = count_squares input1 in
+  let result1 = count_squares ~with_rotation:false input1 in
 
   printf "For input1 expected to found %d squares, %d found.\n" expected result1;
 
@@ -429,7 +427,7 @@ let run_30squares_tests (): unit =
 
   let expected = 30 in
 
-  let result1 = count_squares input1 in
+  let result1 = count_squares ~with_rotation:false input1 in
 
   printf "For input1 expected to found %d squares, %d found.\n" expected result1;
 
@@ -547,7 +545,6 @@ let run_196square_rotation_tests (): unit =
 
   ()
 
-(* TODO: make the second version of count_squares_for_point to make it work again *)
 let run_tests (): unit =
   run_1square_tests ();
   run_2squares_tests ();
@@ -559,6 +556,7 @@ let run_tests_with_rotation (): unit =
   run_1square_rotation_tests ();
   run_6square_rotation_tests ();
   run_5square_rotation_tests ();
+  run_196square_rotation_tests ();
   ()
 
 let main (): unit =
