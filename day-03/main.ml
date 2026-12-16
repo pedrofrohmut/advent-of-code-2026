@@ -233,6 +233,8 @@ let is_in_mat_bounds ((x, y): int * int) (matrix: 'a array array): bool =
   5. Check if 3rd and 4th are out of bounds
   6. Check if 3rd and 4th have the character '#'. If yes increment the count
  *)
+
+(* TODO: Make a second version without the rotation so the old tests would still work *)
 let count_squares_for_point (point_row: int) (point_col: int) (mat: char array array): int =
   let count = ref 0 in
 
@@ -484,12 +486,84 @@ let run_1square_rotation_tests (): unit =
 
   ()
 
+let run_6square_rotation_tests (): unit =
+  let input1 = {|
+    #..#..#
+    .......
+    .......
+    #..#..#
+    .......
+    .......
+    #..#..#
+  |} in
+  let input2 = {|
+    ..#....
+    ....#..
+    .#....#
+    ...#...
+    #....#.
+    ..#....
+    ....#..
+  |} in
+
+  let expected = 6 in
+
+  let result1 = count_squares input1 in
+  let result2 = count_squares input2 in
+
+  printf "For input1 expected to found %d squares, %d found.\n" expected result1;
+  printf "For input2 expected to found %d squares, %d found.\n" expected result2;
+
+  ()
+
+let run_5square_rotation_tests (): unit =
+  let input1 = {|
+    #.###
+    .##.#
+    ##.##
+    .#.#.
+    .##.#
+  |} in
+
+  let expected = 5 in
+
+  let result1 = count_squares input1 in
+
+  printf "For input1 expected to found %d squares, %d found.\n" expected result1;
+
+  ()
+
+let run_196square_rotation_tests (): unit =
+  let input1 = {|
+    #######
+    #######
+    #######
+    #######
+    #######
+    #######
+    #######
+  |} in
+
+  let expected = 196 in
+
+  let result1 = count_squares input1 in
+
+  printf "For input1 expected to found %d squares, %d found.\n" expected result1;
+
+  ()
+
+(* TODO: make the second version of count_squares_for_point to make it work again *)
 let run_tests (): unit =
   run_1square_tests ();
   run_2squares_tests ();
   run_5squares_tests ();
   run_30squares_tests ();
+  ()
+
+let run_tests_with_rotation (): unit =
   run_1square_rotation_tests ();
+  run_6square_rotation_tests ();
+  run_5square_rotation_tests ();
   ()
 
 let main (): unit =
